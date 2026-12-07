@@ -3,6 +3,7 @@ import ly.document
 import ly.lex._token
 import ly.lex.html
 import ly.lex.lilypond
+import ly.rhythm
 
 
 DIGIT_TOKENS = (ly.lex._token.Numeric,
@@ -59,3 +60,36 @@ def entity_refs(text):
 def test_only_ascii_digits_form_a_numeric_entity():
     assert entity_refs('&#65;') == ['&#65;']
     assert entity_refs('&#65;'.translate(TO_FULLWIDTH)) == []
+
+
+def lilypond_tokens(text):
+    doc = ly.document.Document(text)
+    return [(type(t).__name__, str(t)) for block in doc
+            for t in doc.tokens(block) if not isinstance(t, ly.lex.Space)]
+
+
+def test_spanner_id_is_one_token():
+    tokens = lilypond_tokens(r"\fixed c' { c\=1( d\=2( e\=1) f\=2) }")
+
+    assert [t for t in tokens if t[0] == 'SpannerId'] == [
+        ('SpannerId', r'\=1'), ('SpannerId', r'\=2'),
+        ('SpannerId', r'\=1'), ('SpannerId', r'\=2')]
+    assert not [t for t in tokens if t[0] in ('Length', 'OctaveCheck')]
+
+
+def test_spanner_id_in_a_chord():
+    tokens = lilypond_tokens(r"\fixed c' { <c\=A( e\=2^(>4 <d\=A) f\=2)> }")
+
+    assert [t[1] for t in tokens if t[0] == 'SpannerId'] == [
+        r'\=A', r'\=2', r'\=A', r'\=2']
+    assert not [t for t in tokens if t[0] in ('ErrorInChord', 'Unparsed')
+                and t[1] != "'"]
+
+
+def test_rhythm_leaves_spanner_ids_alone():
+    source = r"\fixed c' { c4\=1( d\=2( e\=1) f\=2) }"
+    doc = ly.document.Document(source)
+
+    ly.rhythm.rhythm_double(ly.document.Cursor(doc))
+
+    assert doc.plaintext() == r"\fixed c' { c2\=1( d\=2( e\=1) f\=2) }"
