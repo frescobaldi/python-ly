@@ -9,6 +9,14 @@ All notable changes to the python-ly project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- ly.music: a `\repeat` directly after `\tempo` is no longer dropped
+- ly.music: the number arguments of `\ottava`, `\barNumberCheck` and
+  `\shiftDurations` (e.g. `\ottava 1`) are no longer read as durations
+- ly.music: `\time 2,2 4/4` reads the beat structure instead of turning it into
+  durations
+
 ### Changed
 
 - Require Python 3.10, and test with Python 3.10 to 3.14

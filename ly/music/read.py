@@ -700,10 +700,16 @@ class Reader(object):
                     item.tokens = (t,)
                     equal_sign_seen = True
                     t = None
+                elif not isinstance(t, (lex.Space, lex.Comment)):
+                    break
             elif isinstance(t, (lilypond.IntegerValue, lilypond.SchemeStart)):
                 item.append(self.read_item(t))
             elif t == "-":
                 item.tokens += (t,)
+            elif not isinstance(t, (lex.Space, lex.Comment)):
+                # The lexer may already be in the parser of the next command,
+                # e.g. \repeat, so the source does not end here by itself.
+                break
         ## if the last token does not belong to the \\tempo expression anymore,
         ## push it back
         if t and not isinstance(t, (lex.Space, lex.Comment)):
@@ -713,11 +719,20 @@ class Reader(object):
     @_commands('\\time')
     def handle_time(self, t, source):
         item = self.factory(TimeSignature, t)
+        beats = []
         for t in skip(source):
             if isinstance(t, lilypond.SchemeStart):
                 item._beatstructure = self.read_scheme_item(t)
                 continue
+            elif isinstance(t, (lilypond.Length, lilypond.IntegerValue)):
+                # the beat structure in 2,2 4/4
+                beats.append(int(t))
+                continue
+            elif isinstance(t, lilypond.Octave) and t == ',':
+                continue
             elif isinstance(t, lilypond.Fraction):
+                if beats:
+                    item._beatstructure = tuple(beats)
                 item._num, den = map(int, t.split('/'))
                 item._fraction = Fraction(1, den)
             else:
@@ -725,6 +740,37 @@ class Reader(object):
             break
         return item
     
+    @_commands('\\ottava', '\\barNumberCheck', '\\shiftDurations')
+    def handle_number_arguments(self, t, source):
+        r"""Read the number arguments of \ottava, \barNumberCheck and \shiftDurations.
+
+        Otherwise the 1 in \ottava 1 would be read as a duration.
+
+        """
+        item = self.factory(Command, t)
+        for i in range(2 if t == '\\shiftDurations' else 1):
+            for t in skip(source):
+                if isinstance(t, lilypond.SchemeStart):
+                    item.append(self.read_scheme_item(t))
+                elif isinstance(t, (lilypond.Length, lilypond.IntegerValue)):
+                    item.append(self.factory(Number, t))
+                elif t == '-' and isinstance(t, lilypond.Direction):
+                    # -1 is read as a direction and a fingering
+                    minus = t
+                    for t in source:
+                        if isinstance(t, lilypond.Fingering):
+                            number = self.factory(Number, t)
+                            number.tokens = (minus,)
+                            item.append(number)
+                        else:
+                            self.source.pushback()
+                        break
+                else:
+                    self.source.pushback()
+                    return item
+                break
+        return item
+
     @_commands('\\partial')
     def handle_partial(self, t, source):
         item = self.factory(Partial, t)

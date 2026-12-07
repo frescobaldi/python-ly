@@ -851,7 +851,12 @@ class TimeSignature(Item):
         return self._fraction
     
     def beatstructure(self):
-        """The scheme expressions denoting the beat structure, if specified."""
+        """The beat structure, if specified.
+
+        This is a Scheme item for \\time #'(2 2) 4/4, and a tuple of ints
+        for \\time 2,2 4/4.
+
+        """
         return self._beatstructure
 
 
@@ -1199,14 +1204,15 @@ class String(Item):
 class Number(Item):
     """A numerical value, directly entered."""
     def value(self):
+        sign = -1 if '-' in self.tokens else 1
         if isinstance(self.token, lilypond.IntegerValue):
-            return int(self.token)
+            return sign * int(self.token)
         elif isinstance(self.token, lilypond.DecimalValue):
-            return float(self.token)
+            return sign * float(self.token)
         elif isinstance(self.token, lilypond.Fraction):
-            return Fraction(self.token)
+            return sign * Fraction(self.token)
         elif self.token.isdigit():
-            return int(self.token)
+            return sign * int(self.token)
 
 
 class Scheme(Item):
