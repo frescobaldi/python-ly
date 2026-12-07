@@ -9,6 +9,10 @@ All notable changes to the python-ly project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Lex `\=` with its identifier as one token, so that the rhythm commands no longer change the identifier of a spanner as if it were a duration (#178)
+
 ### Changed
 
 - Require Python 3.10, and test with Python 3.10 to 3.14

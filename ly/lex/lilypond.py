@@ -327,6 +327,15 @@ class Tie(Slur):
     rx = r"~"
 
 
+class SpannerId(_token.Token):
+    r"""The ``\=`` command with the identifier that follows it directly.
+
+    It tells apart the slurs that start or stop on the same note or chord.
+
+    """
+    rx = r"\\=(?:[0-9]+|[A-Za-z]+)"
+
+
 class Beam(_token.Token):
     pass
 
@@ -970,6 +979,7 @@ music_items = base_items + (
     SlurStart, SlurEnd,
     PhrasingSlurStart, PhrasingSlurEnd,
     Tie,
+    SpannerId,
     BeamStart, BeamEnd,
     LigatureStart, LigatureEnd,
     Direction,

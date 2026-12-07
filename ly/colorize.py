@@ -109,7 +109,7 @@ def default_mapping():
             style('articulation', None, (lilypond.Direction, lilypond.Articulation)),
             style('fingering', None, (lilypond.Fingering,)),
             style('stringnumber', None, (lilypond.StringNumber,)),
-            style('slur', None, (lilypond.Slur,)),
+            style('slur', None, (lilypond.Slur, lilypond.SpannerId)),
             style('beam', None, (lilypond.Beam, lilypond.FigureBracket,)),
             style('chord', None, (lilypond.Chord, lilypond.ChordItem)),
             style('markup', 'function', (lilypond.Markup,)),
