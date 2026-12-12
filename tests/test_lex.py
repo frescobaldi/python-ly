@@ -50,6 +50,18 @@ def test_fullwidth_digits_are_not_read():
         assert digit_tokens(fullwidth) == [], fullwidth
 
 
+def test_assignment_after_a_numeric_value():
+    from ly.music import document
+    from ly.music.items import Assignment
+
+    for value in ('2', '3', 'c4.', '2*3/2'):
+        source = f'numeric = {value} % end of value\nassignment = {{ a4 }}'
+        tree = document(ly.document.Document(source))
+        assert [node.name() for node in tree if isinstance(node, Assignment)] == [
+            'numeric', 'assignment',
+        ]
+
+
 def entity_refs(text):
     doc = ly.document.Document(text, 'html')
     return [str(t) for block in doc

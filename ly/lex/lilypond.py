@@ -1003,7 +1003,18 @@ class ParseGlobal(ParseLilyPond):
     )
     def update_state(self, state, token):
         if isinstance(token, EqualSign):
-            state.enter(ParseGlobalAssignment())
+            state.enter(ParseGlobalAssignment(argcount=1))
+
+
+class GlobalAssignmentLength(Length):
+    def update_state(self, state):
+        state.replace(ParseGlobalAssignmentSuffix())
+        super().update_state(state)
+
+
+class ParseGlobalAssignmentSuffix(FallthroughParser, ParseLilyPond):
+    """Read duration and articulation tokens after a single assigned event."""
+    items = space_items + (Length, Direction, StringNumber, Dynamic)
 
 
 class ParseGlobalAssignment(FallthroughParser, ParseLilyPond):
@@ -1013,13 +1024,17 @@ class ParseGlobalAssignment(FallthroughParser, ParseLilyPond):
         Q,
         Rest,
         Note,
-        Length,
+        GlobalAssignmentLength,
         Fraction,
         DecimalValue,
         Direction,
         StringNumber,
         Dynamic,
     )
+
+    def update_state(self, state, token):
+        if isinstance(token, MusicItem):
+            state.replace(ParseGlobalAssignmentSuffix())
 
 
 class ExpectOpenBracket(FallthroughParser, ParseLilyPond):

@@ -9,6 +9,10 @@ All notable changes to the python-ly project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve the following assignment when a top-level variable has a numeric value (#179).
+
 ### Changed
 
 - Require Python 3.10, and test with Python 3.10 to 3.14
