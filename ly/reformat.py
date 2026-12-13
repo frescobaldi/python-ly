@@ -99,12 +99,35 @@ def remove_trailing_whitespace(cursor):
                         del d[end-offset:end]
 
 
+def end_with_newline(cursor):
+    """End the document with exactly one newline.
+
+    Removes the blank lines at the end of the document, and adds a newline
+    after the last line that is not blank if it has none.  A blank document
+    becomes empty.  Nothing changes unless the cursor's range contains the
+    end of the document and all the blank lines before it.
+
+    """
+    with cursor.document as d:
+        size = d.size()
+        if cursor.end is not None and cursor.end < size:
+            return
+        end, newline = 0, ''
+        for b in d.blocks_backward(d[len(d) - 1]):
+            if not d.isblank(b):
+                end, newline = d.position(b) + len(d.text(b)), '\n'
+                break
+        if end >= cursor.start and size - end != len(newline):
+            d[end:size] = newline
+
+
 def reformat(cursor, indenter):
     """A do-it-all function improving the LilyPond source formatting."""
     break_indenters(cursor)
     indenter.indent(cursor)
     move_long_comments(cursor)
     remove_trailing_whitespace(cursor)
+    end_with_newline(cursor)
 
 
 
