@@ -13,6 +13,10 @@ All notable changes to the python-ly project are documented in this file.
 
 - Require Python 3.10, and test with Python 3.10 to 3.14
 
+### Fixed
+
+- `ly reformat` and `ly.reformat.reformat()` end the document with exactly one newline: they add a missing final newline and remove blank lines at the end
+
 ## [0.9.10] - 2026-04-04
 
 ### Fixed
