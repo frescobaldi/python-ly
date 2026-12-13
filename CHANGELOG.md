@@ -13,6 +13,10 @@ All notable changes to the python-ly project are documented in this file.
 
 - Require Python 3.10, and test with Python 3.10 to 3.14
 
+### Fixed
+
+- `ly -i` writes a file only if it changes: no longer when edits cancel each other out, and also when only its line endings change (#207)
+
 ## [0.9.10] - 2026-04-04
 
 ### Fixed

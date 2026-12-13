@@ -23,6 +23,7 @@ The commands that are available to the command line.
 
 from __future__ import unicode_literals
 
+import os
 import re
 import sys
 
@@ -240,13 +241,34 @@ class write(_command):
         if self.output:
             filename = self.output
         elif opts.in_place:
-            if not cursor.document.modified and encoding == opts.encoding:
+            if (encoding == opts.encoding
+                    and not self.changed(cursor.document, encoding)):
                 return
             filename = cursor.document.filename
         else:
             filename = output.get_filename(opts, cursor.document.filename)
         with output.file(opts, filename, encoding) as f:
             f.write(cursor.document.plaintext())
+
+    @staticmethod
+    def changed(document, encoding):
+        """Return True if writing the document would change its file.
+
+        The modified attribute alone is not enough.  Edits can cancel each
+        other out: reformat indents a %%% comment inside a block and then
+        moves it back to column 0.  And ly reads a file with universal
+        newlines but writes it with os.linesep, so writing changes a file with
+        other line endings even if the document is not modified.
+
+        """
+        if document.filename == '-':
+            return document.modified
+        try:
+            with open(document.filename, encoding=encoding, newline='') as f:
+                text = f.read()
+        except (OSError, UnicodeError):
+            return True
+        return text != document.plaintext().replace('\n', os.linesep)
 
 
 class highlight(_export_command):
