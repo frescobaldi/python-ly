@@ -116,9 +116,7 @@ def compare_output(filename):
 def validate_xml(xml):
     """Validate XML against XSD file."""
     xsdname = os.path.join(os.path.dirname(__file__), 'musicxml.xsd')
-    xsdfile = open(xsdname, 'r')
-    xmlschema_doc = etree.parse(xsdfile)
-    xsdfile.close()
+    xmlschema_doc = etree.parse(xsdname)
     xmlschema = etree.XMLSchema(xmlschema_doc)
     parser = etree.XMLParser(schema=xmlschema)
     xml_bytes = xml.encode('utf-8')
