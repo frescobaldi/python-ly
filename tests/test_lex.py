@@ -3,6 +3,7 @@ import ly.document
 import ly.lex._token
 import ly.lex.html
 import ly.lex.lilypond
+import ly.lex.scheme
 
 
 DIGIT_TOKENS = (ly.lex._token.Numeric,
@@ -59,3 +60,16 @@ def entity_refs(text):
 def test_only_ascii_digits_form_a_numeric_entity():
     assert entity_refs('&#65;') == ['&#65;']
     assert entity_refs('&#65;'.translate(TO_FULLWIDTH)) == []
+
+
+def test_quoted_scheme_symbols():
+    doc = ly.document.Document("#'(do re mi fa) #(do)", "lilypond")
+    words = [type(t) for block in doc for t in doc.tokens(block)
+             if isinstance(t, ly.lex.scheme.Word)]
+    assert words == [ly.lex.scheme.Word] * 4 + [ly.lex.scheme.Keyword]
+
+
+def test_scheme_quote_ends_after_one_datum():
+    doc = ly.document.Document("(list 'do '(do\n (do)) (do))", "scheme")
+    tokens = [type(t) for block in doc for t in doc.tokens(block) if t == 'do']
+    assert tokens == [ly.lex.scheme.Word] * 3 + [ly.lex.scheme.Keyword]
