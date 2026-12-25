@@ -79,7 +79,10 @@ class OpenParen(Scheme, _token.MatchStart, _token.Indent):
     rx = r"\("
     matchname = "schemeparen"
     def update_state(self, state):
-        state.enter(ParseScheme())
+        if isinstance(state.parser(), ParseQuotedScheme):
+            state.enter(ParseQuotedScheme())
+        else:
+            state.enter(ParseScheme())
 
 
 class CloseParen(Scheme, _token.MatchEnd, _token.Dedent):
@@ -92,6 +95,9 @@ class CloseParen(Scheme, _token.MatchEnd, _token.Dedent):
 
 class Quote(Scheme):
     rx = r"['`,]"
+    def update_state(self, state):
+        if self == "'":
+            state.enter(ParseQuotedScheme(1))
     
     
 class Dot(Scheme):
@@ -202,6 +208,12 @@ class ParseScheme(Parser):
         StringQuotedStart,
     )
     
+
+class ParseQuotedScheme(ParseScheme):
+    """In quoted data, names are symbols regardless of their bindings."""
+    items = tuple(item for item in ParseScheme.items
+                  if item not in (Constant, Keyword, Function, Variable))
+
 
 class ParseString(Parser):
     default = String
